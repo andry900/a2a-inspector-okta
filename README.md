@@ -128,6 +128,18 @@ It runs on Gemini, `gemini-flash-lite-latest` unless `--llm-model` names another
 - **Limits per client:** a client that drops its cookie gets a new session, so per-session limits alone don't stop one client from using up the shared ones. `--client-header` names a header the proxy in front of the inspector sets to identify the client: `X-Forwarded-For` for its address, or a header with the signed-in user from an authenticating proxy. A client then has at most `--client-max-sessions` (10) sessions, starts 10 at once and then one every 10 seconds, and makes up to `--client-egress-rate` (50 per second) requests to agents. `--trusted-proxies` (1) is how many proxies add an entry to the header; the client is the entry that many from the end, so entries a client adds itself are ignored. IPv6 addresses count per /64. Use a header clients can't set past the proxy, and leave this off when many users share an address, such as event attendees on one network.
 - **Listening:** on all addresses and on `$PORT`, or 8080. The log has session counts and blocked destinations, never traffic.
 
+## Signing in with OAuth 2.0 (SAP IAS, Okta)
+
+For a bearer token, **Auth → Bearer token** has a **Get token with OAuth 2.0 (Authorization Code)** section with the fields of Postman's *Configure New Token*: Auth URL, Access Token URL, Client ID, Client Secret, Scope and Client Authentication. **Get token** opens the identity provider's login (for example IAS, which hands over to Okta and its push approval) in a popup; once you sign in, the inspector exchanges the code for a token on its backend and puts the access token (or the ID token, if you tick the option) in the bearer field, which every request to the agent then sends.
+
+- Register `https://<inspector host>/oauth/callback` as a redirect URI of the OAuth client in the identity provider.
+- The client secret goes from your browser to the inspector's backend, is kept in memory only for the login, and isn't saved; the other fields are remembered in the browser's local storage. Token requests follow `--egress` and `--ca-file`, and aren't recorded in the traffic log.
+- The flow uses PKCE (S256). The callback must be reachable by your browser without further sign-in on the way.
+
+## Deploying on SAP BTP (Cloud Foundry)
+
+[manifest.yml](manifest.yml) deploys the inspector in hosted mode, which listens on `$PORT`. Log in with `cf login`, then run `cf push` in this folder: the Go buildpack compiles the app on the platform, using the built UI committed in `ui/dist`, so no Docker is needed. The route CF assigns is the inspector's HTTPS URL. The inspector needs no environment variables or secrets of its own: users enter the client ID and secret in the UI. The [Dockerfile](Dockerfile) remains an alternative.
+
 ## Development
 
 `main.go` is the command, `inspector/` the public package it runs, `internal/` the backend, and `ui/` the React UI. The built UI in `ui/dist` is committed, so building the binary needs only Go.

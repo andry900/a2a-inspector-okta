@@ -15,6 +15,8 @@ import type {
   HostEvent,
   HostRequest,
   ListTasksQuery,
+  OAuthStartRequest,
+  OAuthStatus,
   PushConfigRequest,
   ResendRequest,
   SendRequest,
@@ -165,6 +167,8 @@ function hostEvent(event: SSEEvent): HostEvent | undefined {
 
 export const api = {
   config: () => request<Config>('/api/config'),
+  oauthStart: (req: OAuthStartRequest) => request<{ state: string; authUrl: string }>('/api/oauth:start', post(req)),
+  oauthStatus: (state: string) => request<OAuthStatus>(`/api/oauth/${encodeURIComponent(state)}`),
   resolveCard: (url: string, credentials: { auth?: AuthInput; headers?: HeaderInput[] } = {}) =>
     request<CardResolveResponse>('/api/card:resolve', post({ url, ...credentials })),
   validateCard: (card: unknown) => request<CardValidateResponse>('/api/card:validate', post({ card })),

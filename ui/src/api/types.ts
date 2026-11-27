@@ -431,3 +431,19 @@ export type HostEvent =
   /** The result of a call the host agent made to an agent for a delegation. */
   | { type: 'result'; delegationId: string; result: AgentResult }
   | { type: 'error'; message: string };
+
+/** An OAuth 2.0 authorization code login, run by the backend. */
+export interface OAuthStartRequest {
+  authUrl: string;
+  tokenUrl: string;
+  clientId: string;
+  clientSecret: string;
+  scope: string;
+  clientAuth: 'basic' | 'body';
+  redirectUri: string;
+}
+
+export type OAuthStatus =
+  | { status: 'pending' }
+  | { status: 'error'; error: string }
+  | { status: 'done'; token: { accessToken?: string; idToken?: string; tokenType?: string; expiresIn?: number } };

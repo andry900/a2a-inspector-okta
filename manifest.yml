@@ -1,0 +1,12 @@
+# Cloud Foundry (SAP BTP) deployment: from this folder, run `cf push`.
+# The Go buildpack compiles the app on the platform; no Docker needed.
+applications:
+  - name: a2a-inspector
+    buildpacks:
+      - go_buildpack
+    command: ./bin/a2a-inspector --hosted --no-open
+    instances: 1
+    memory: 512M
+    health-check-type: port
+    env:
+      GOVERSION: go1.26

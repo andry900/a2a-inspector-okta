@@ -139,6 +139,8 @@ type Server struct {
 	local    *session
 	sessions *sessions
 	startup  *startupConfig
+	// oauth holds the OAuth logins in progress.
+	oauth oauthFlows
 	// shared is the agents of Options.Catalog.
 	shared *catalog.Result
 	// echo runs the echo agents of a local inspector; nil when hosted.
@@ -256,6 +258,9 @@ func New(opts Options) (*Server, error) {
 	s.mux.HandleFunc("GET /api/connections/{id}/tasks/{task}/pushNotificationConfigs/{config}", s.withConnection(s.handleGetPushConfig))
 	s.mux.HandleFunc("DELETE /api/connections/{id}/tasks/{task}/pushNotificationConfigs/{config}", s.withConnection(s.handleDeletePushConfig))
 	s.mux.HandleFunc("GET /api/connections/{id}/extendedAgentCard", s.withConnection(s.handleExtendedCard))
+	s.mux.HandleFunc("POST /api/oauth:start", s.handleOAuthStart)
+	s.mux.HandleFunc("GET /api/oauth/{state}", s.handleOAuthStatus)
+	s.mux.HandleFunc("GET "+oauthCallbackPath, s.handleOAuthCallback)
 	s.mux.HandleFunc("GET /api/traffic", s.handleTraffic)
 	s.mux.HandleFunc("POST /api/traffic/{id}", s.handleTrafficAction)
 	if opts.HostModel != nil {
